@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#09090d">
+<title>MOOD — настроение звучит</title>
+<style>
+:root{--accent:#ff8a24;--glow:rgba(255,138,36,.25);--bg:#09090d;--panel:#17161c;--muted:#9b98a3;--text:#f8f5f2}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+body{overflow-x:hidden;background:radial-gradient(ellipse at 50% 20%,var(--glow),transparent 55%),var(--bg);transition:background .35s}
+button,input{font:inherit}button{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.app{max-width:520px;min-height:100dvh;margin:auto;padding:18px 17px 92px;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:43px;line-height:1;font-weight:950;letter-spacing:-3px;color:var(--accent);text-shadow:0 0 25px var(--glow)}
+.top-actions{display:flex;gap:9px}.round{width:42px;height:42px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff0c;font-size:19px}
+.tagline{font-size:12px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin:7px 0 20px}
+.panel{border:1px solid #ffffff17;background:linear-gradient(145deg,#ffffff0d,#ffffff05);border-radius:25px;padding:17px;margin:15px 0;box-shadow:0 15px 45px #0005;backdrop-filter:blur(16px)}
+.eyebrow{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted)}
+.mood-stage{height:275px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:20px;background:radial-gradient(circle,var(--glow),transparent 66%)}
+.orb{position:absolute;border:1px solid #ffffff12;border-radius:50%;background:linear-gradient(145deg,#ffffff15,#ffffff02);box-shadow:inset 0 0 18px #ffffff08}
+.orb.one{width:210px;height:210px}.orb.two{width:265px;height:265px}
+.face-main{z-index:2;border:0;background:transparent;font-size:112px;filter:drop-shadow(0 12px 22px #0009);transition:transform .25s;touch-action:none;user-select:none}
+.face-main:active{transform:scale(1.06)}
+.float-face{position:absolute;border:1px solid #ffffff17;background:#ffffff0d;border-radius:50%;width:62px;height:62px;font-size:34px;display:grid;place-items:center;box-shadow:0 8px 22px #0006;touch-action:none;user-select:none}
+.float-face:nth-of-type(1){left:7%;top:18%}.float-face:nth-of-type(2){right:7%;top:20%}.float-face:nth-of-type(3){left:12%;bottom:12%}.float-face:nth-of-type(4){right:12%;bottom:10%}
+.mood-name{text-align:center;font-size:23px;font-weight:800;margin:4px 0}.hint{text-align:center;color:var(--muted);font-size:12px;line-height:1.5}
+.mood-row{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:16px 0 2px}
+.mood-chip{min-width:0;aspect-ratio:1;border:1px solid #ffffff17;border-radius:16px;background:#ffffff08;font-size:25px;display:grid;place-items:center;transition:.2s}
+.mood-chip.active{border-color:var(--accent);background:var(--glow);box-shadow:0 0 18px var(--glow);transform:translateY(-3px)}
+.track{display:flex;align-items:center;gap:12px;padding:12px;border-radius:17px;background:#0005;border:1px solid #ffffff12}
+.album{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),#24151c);font-size:24px}
+.track-info{flex:1;min-width:0}.track-info b{display:block;font-size:14px}.track-info small{color:var(--muted);font-size:12px}
+.play{width:42px;height:42px;border:0;border-radius:50%;background:var(--accent);color:#17100b;font-size:17px;font-weight:900}
+.stats{display:flex;gap:10px}.stat{flex:1;text-align:center;padding:12px 5px;border-radius:16px;background:#ffffff08}.stat b{display:block;font-size:20px}.stat small{font-size:11px;color:var(--muted)}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.section-title b{font-size:16px}
+.post{border-radius:20px;overflow:hidden;background:#15141a;border:1px solid #ffffff16;margin-top:13px}
+.post-art{height:170px;display:grid;place-items:center;font-size:70px;background:radial-gradient(circle at 50% 45%,var(--glow),transparent 65%),linear-gradient(135deg,#24202a,#111)}
+.post-body{padding:14px}.post-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.post-caption{margin:9px 0 12px;line-height:1.4}
+.post-actions{display:flex;gap:14px;align-items:center}.post-actions button{border:0;background:none;padding:5px 0;font-size:14px}.liked{color:#ff536b!important}
+.bottom-nav{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:flex;justify-content:space-around;padding:11px 12px calc(11px + env(safe-area-inset-bottom));background:#100f15ed;border-top:1px solid #ffffff18;backdrop-filter:blur(18px)}
+.nav-btn{border:0;background:none;color:#aaa;font-size:22px;min-width:48px}.nav-btn.active{color:var(--accent)}
+.drawer-backdrop{position:fixed;inset:0;background:#0009;z-index:10;opacity:0;pointer-events:none;transition:.25s}
+.drawer{position:fixed;z-index:11;left:50%;bottom:0;transform:translate(-50%,105%);width:min(520px,100%);max-height:88dvh;overflow:auto;background:#1a1820;border:1px solid #ffffff24;border-radius:30px 30px 0 0;padding:14px 18px calc(28px + env(safe-area-inset-bottom));transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 -20px 60px #0009}
+.drawer.open{transform:translate(-50%,0)}.drawer-backdrop.open{opacity:1;pointer-events:auto}
+.handle{width:58px;height:5px;background:#77727d;border-radius:10px;margin:0 auto 18px}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.close{border:0;background:#ffffff12;border-radius:50%;width:35px;height:35px;font-size:19px}
+.profile-hero{height:245px;border-radius:22px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,var(--glow),transparent 65%),linear-gradient(145deg,#39261d,#0c0b10)}
+.profile-face{font-size:145px;filter:drop-shadow(0 14px 22px #0009)}
+.profile-word{position:absolute;top:43%;left:50%;transform:translate(-50%,-50%) rotate(-5deg);font-size:42px;letter-spacing:-3px;font-weight:1000;color:var(--accent);text-shadow:0 3px 0 #642c0b,0 0 18px var(--glow);white-space:nowrap}
+.profile-name{font-size:23px;font-weight:850;margin:15px 0 3px}.muted{color:var(--muted);font-size:13px}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.profile-stats .stat{background:#ffffff0a}
+.edit-row{display:flex;gap:8px}.edit-row input{flex:1;min-width:0;border:1px solid #ffffff20;border-radius:13px;background:#ffffff0a;color:white;padding:12px}
+.primary{border:0;border-radius:14px;background:var(--accent);color:#1b1109;font-weight:850;padding:12px 16px}
+.theatre-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.theatre-item{border:1px solid #ffffff17;background:#ffffff08;border-radius:18px;padding:13px 5px;text-align:center;font-size:43px}
+.theatre-item small{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.toast{position:fixed;z-index:20;left:50%;top:18px;transform:translate(-50%,-20px);opacity:0;pointer-events:none;background:#25222b;border:1px solid #ffffff24;border-radius:30px;padding:11px 16px;font-size:13px;transition:.25s;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.comment-box{display:flex;gap:8px;margin-top:12px}.comment-box input{flex:1;min-width:0;background:#ffffff0b;color:white;border:1px solid #ffffff1e;border-radius:13px;padding:11px}.comment-box button{border:0;border-radius:13px;background:var(--accent);color:#21140a;padding:0 14px;font-weight:800}
+.comments{font-size:12px;color:#c9c5ce;margin-top:8px}
+@media(min-width:520px){.app{padding-top:26px}.mood-stage{height:310px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top"><div class="logo">mood.</div><div class="top-actions"><button class="round" aria-label="Поиск" onclick="toast('Поиск людей по настроению — скоро')">⌕</button><button class="round" aria-label="Уведомления" onclick="toast('Новых уведомлений пока нет')">♧</button></div></header>
+ <div class="tagline">твоё настроение звучит</div>
+ <section class="panel">
+  <div class="section-title"><span class="eyebrow">Выбери своё состояние</span><span class="eyebrow" id="moodCount">01 / 07</span></div>
+  <div class="mood-stage" id="stage">
+   <div class="orb one"></div><div class="orb two"></div>
+   <button class="float-face" data-mood="1">😶</button><button class="float-face" data-mood="3">🥺</button><button class="float-face" data-mood="4">😵‍💫</button><button class="float-face" data-mood="5">😎</button>
+   <button class="face-main" id="mainFace">😊</button>
+  </div>
+  <div class="mood-name" id="moodName">Радость</div>
+  <div class="hint">Нажми — сменится атмосфера и зазвучит настроение<br>Двойное нажатие — случайный пост · удерживай, чтобы двигать</div>
+  <div class="mood-row" id="moodRow"></div>
+  <div class="track" style="margin-top:16px"><div class="album" id="album">♫</div><div class="track-info"><b id="trackName">Sunshine feeling</b><small id="artistName">MOOD radio · демо-мотив</small></div><button class="play" id="playBtn" onclick="toggleMusic()">▶</button></div>
+  <div class="hint" style="text-align:left;margin-top:8px">Музыка сейчас демонстрационная — настоящие треки подключим отдельными аудиофайлами.</div>
+ </section>
+ <section class="panel">
+  <div class="section-title"><b>Твоя активность</b><span class="eyebrow">MOOD</span></div>
+  <div class="stats"><div class="stat"><b id="likeStat">0</b><small>лайков поставлено</small></div><div class="stat"><b id="commentStat">0</b><small>комментариев</small></div><div class="stat"><b id="postStat">0</b><small>публикаций</small></div></div>
+ </section>
+ <section class="panel">
+  <div class="section-title"><b>Лента настроений</b><button class="round" style="width:34px;height:34px" onclick="randomPost()">↻</button></div>
+  <div id="feed"></div>
+ </section>
+</div>
+<nav class="bottom-nav"><button class="nav-btn active" onclick="navHome(this)">⌂</button><button class="nav-btn" onclick="openTheatre()">☻</button><button class="nav-btn" onclick="toast('Создание публикации добавим следующим этапом')">＋</button><button class="nav-btn" onclick="toast('Люди с похожим настроением — скоро')">♧</button><button class="nav-btn" onclick="openProfile()">♙</button></nav>
+<div class="drawer-backdrop" id="backdrop" onclick="closeDrawers()"></div>
+<section class="drawer" id="profileDrawer">
+ <div class="handle"></div><div class="drawer-head"><span class="eyebrow">ТВОЯ СТРАНИЦА</span><button class="close" onclick="closeDrawers()">×</button></div>
+ <div class="profile-hero"><div class="profile-face" id="profileEmoji">😊</div><div class="profile-word">mood.</div></div>
+ <div class="profile-name" id="profileName">Твой профиль</div><div class="muted" id="profileHandle">@mood_user</div>
+ <div class="profile-stats"><div class="stat"><b id="pPosts">0</b><small>постов</small></div><div class="stat"><b id="pLikes">0</b><small>лайков</small></div><div class="stat"><b id="pComments">0</b><small>комментов</small></div></div>
+ <div class="edit-row"><input id="nameInput" maxlength="24" placeholder="Твоё имя или ник"><button class="primary" onclick="saveProfile()">Сохранить</button></div>
+ <p class="muted">Музыка. Настроение. Люди, которые чувствуют похоже.</p>
+</section>
+<section class="drawer" id="theatreDrawer">
+ <div class="handle"></div><div class="drawer-head"><div><div class="eyebrow">ТЕАТР НАСТРОЕНИЙ</div><b style="font-size:20px">Кто сегодня на сцене?</b></div><button class="close" onclick="closeDrawers()">×</button></div>
+ <div class="theatre-grid" id="theatreGrid"></div>
+</section>
+<div class="toast" id="toast"></div>
+<script>
+const moods=[
+ {face:'😊',name:'Радость',color:'#ff8a24',track:'Sunshine feeling',artist:'MOOD radio'},
+ {face:'😶',name:'Спокойствие',color:'#8e9eb2',track:'Still water',artist:'MOOD radio'},
+ {face:'🥺',name:'Грусть',color:'#7c8df2',track:'Blue room',artist:'MOOD radio'},
+ {face:'😵‍💫',name:'Хаос',color:'#b36cf2',track:'Chaos mode',artist:'MOOD radio'},
+ {face:'😎',name:'Уверенность',color:'#43bda4',track:'No limits',artist:'MOOD radio'},
+ {face:'😍',name:'Влюблённость',color:'#f06b9d',track:'Soft focus',artist:'MOOD radio'},
+ {face:'🤡',name:'Ирония',color:'#e7b84c',track:'Circus mind',artist:'MOOD radio'}
+];
+const theatre=[['🤡','Клоун'],['🎭','Драма'],['🎎','Маска'],['🃏','Шут'],['🎪','Цирк'],['👑','Король'],['🎨','Артист'],['🫥','Мим'],['🌞','Солнце']];
+const samplePosts=[
+ {user:'night.walker',face:'🌙',caption:'Иногда хочется просто идти без маршрута и слушать город.',mood:1,likes:128,comments:14,art:'🌃'},
+ {user:'violet.soul',face:'🪻',caption:'Сегодня всё звучит немного иначе. И это нормально.',mood:2,likes:86,comments:9,art:'🌌'},
+ {user:'chaos.jpg',face:'🌀',caption:'Слишком много мыслей, слишком громкая музыка.',mood:3,likes:204,comments:31,art:'🌀'},
+ {user:'sunny.days',face:'☀️',caption:'Поймал хороший момент. Хочу оставить его здесь.',mood:0,likes:310,comments:22,art:'🌅'},
+ {user:'cool.breeze',face:'🕶️',caption:'Не объясняю настроение. Просто живу.',mood:4,likes:97,comments:7,art:'🏙️'},
+ {user:'heart.frequency',face:'💗',caption:'Есть песни, которые напоминают о людях.',mood:5,likes:173,comments:19,art:'🌸'},
+ {user:'circus.inside',face:'🎪',caption:'Если жизнь — театр, сегодня у меня комедия.',mood:6,likes:65,comments:12,art:'🎭'}
+];
+let active=0,likes=0,comments=0,posts=0,likedSet=new Set(),audioCtx=null,oscillators=[],musicOn=false,lastTap=0,pressTimer=null,dragging=null;
+const $=id=>document.getElementById(id);
+function setMood(i,play=true){active=i;const m=moods[i];document.documentElement.style.setProperty('--accent',m.color);document.documentElement.style.setProperty('--glow',m.color+'44');$('mainFace').textContent=m.face;$('profileEmoji').textContent=m.face;$('moodName').textContent=m.name;$('trackName').textContent=m.track;$('artistName').textContent=m.artist+' · демо-мотив';$('moodCount').textContent=String(i+1).padStart(2,'0')+' / 07';$('album').textContent=m.face;document.querySelectorAll('.mood-chip').forEach((b,j)=>b.classList.toggle('active',j===i));if(play)playMood(i)}
+function playMood(i){stopMusic();try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=new AC();const notes=[[261.6,329.6,392],[220,261.6,293.7],[196,233.1,293.7],[146.8,174.6,220],[293.7,369.9,440],[329.6,392,493.9],[174.6,220,261.6]][i];notes.forEach((f,n)=>{let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.value=.025/(n+1);o.connect(g);g.connect(audioCtx.destination);o.start();oscillators.push({o,g})});musicOn=true;$('playBtn').textContent='Ⅱ';toast('Звучит настроение: '+moods[i].name)}catch(e){toast('Нажми ещё раз, чтобы включить звук')}}
+function stopMusic(){oscillators.forEach(x=>{try{x.o.stop()}catch(e){}});oscillators=[];if(audioCtx){audioCtx.close();audioCtx=null}musicOn=false;$('playBtn').textContent='▶'}
+function toggleMusic(){if(musicOn)stopMusic();else playMood(active)}
+function buildMoodRow(){moods.forEach((m,i)=>{const b=document.createElement('button');b.className='mood-chip';b.textContent=m.face;b.title=m.name;b.onclick=()=>setMood(i);$('moodRow').append(b)})}
+function bindFace(el,index){let startX=0,startY=0,moved=false;el.addEventListener('pointerdown',e=>{startX=e.clientX;startY=e.clientY;moved=false;pressTimer=setTimeout(()=>{dragging=el;el.setPointerCapture(e.pointerId);el.style.zIndex=8;el.style.transform='scale(1.18)';toast('Перемещай смайлик');},420)});el.addEventListener('pointermove',e=>{if(dragging===el){moved=true;let r=$('stage').getBoundingClientRect();el.style.position='absolute';el.style.left=(e.clientX-r.left-30)+'px';el.style.top=(e.clientY-r.top-30)+'px';el.style.right='auto';el.style.bottom='auto'}});el.addEventListener('pointerup',e=>{clearTimeout(pressTimer);if(dragging===el){dragging=null;el.style.transform='';return}if(moved)return;const now=Date.now();if(now-lastTap<280){lastTap=0;openRandomForMood(index)}else{lastTap=now;setTimeout(()=>{if(Date.now()-lastTap>=260)setMood(index)},270)}});el.addEventListener('pointercancel',()=>{clearTimeout(pressTimer);dragging=null})}
+function bindAllFaces(){document.querySelectorAll('[data-mood]').forEach(el=>bindFace(el,Number(el.dataset.mood)));bindFace($('mainFace'),active)}
+function renderFeed(){const root=$('feed');root.innerHTML='';samplePosts.slice(0,4).forEach((p,idx)=>{const d=document.createElement('article');d.className='post';d.innerHTML=`<div class="post-art" style="background:radial-gradient(circle,var(--glow),transparent 65%),linear-gradient(135deg,#24202a,#111)">${p.art}</div><div class="post-body"><div class="post-meta"><span>${p.face}　<b style="color:#fff">${p.user}</b></span><span>${moods[p.mood].name}</span></div><div class="post-caption">${p.caption}</div><div class="post-actions"><button class="like-btn" data-id="${idx}">♡ ${p.likes}</button><button onclick="commentPost(${idx})">▢ ${p.comments}</button><button onclick="toast('Ссылка на пост скопирована в демо')">↗ Поделиться</button></div><div class="comments" id="comments-${idx}"></div></div>`;root.append(d)});root.querySelectorAll('.like-btn').forEach(b=>b.onclick=()=>{let id=b.dataset.id;if(likedSet.has(id)){likedSet.delete(id);b.classList.remove('liked');b.textContent='♡ '+samplePosts[id].likes;likes=Math.max(0,likes-1)}else{likedSet.add(id);b.classList.add('liked');b.textContent='♥ '+(samplePosts[id].likes+1);likes++}updateStats()})}
+function commentPost(i){const val=prompt('Твой комментарий (демо):');if(val&&val.trim()){comments++;$('comments-'+i).textContent='Ты: '+val.trim();updateStats();toast('Комментарий добавлен в демо')}}
+function updateStats(){$('likeStat').textContent=likes;$('commentStat').textContent=comments;$('postStat').textContent=posts;$('pPosts').textContent=posts;$('pLikes').textContent=likes;$('pComments').textContent=comments}
+function openRandomForMood(i){const candidates=samplePosts.filter(p=>p.mood===i);const p=candidates.length?candidates[Math.floor(Math.random()*candidates.length)]:samplePosts[Math.floor(Math.random()*samplePosts.length)];$('feed').scrollIntoView({behavior:'smooth'});toast('Случайный пост · настроение '+moods[p.mood].name);const cards=[...document.querySelectorAll('.post')];const target=cards[samplePosts.indexOf(p)];if(target){target.style.outline='2px solid var(--accent)';setTimeout(()=>target.style.outline='',1800)}}
+function randomPost(){openRandomForMood(active)}
+function openProfile(){closeDrawers(false);$('profileDrawer').classList.add('open');$('backdrop').classList.add('open');$('nameInput').value=localStorage.getItem('moodName')||'';$('profileName').textContent=localStorage.getItem('moodName')||'Твой профиль';$('profileHandle').textContent='@'+(localStorage.getItem('moodName')||'mood_user').toLowerCase().replace(/[^a-z0-9_]/g,'_');}
+function saveProfile(){let n=$('nameInput').value.trim();if(!n){toast('Введи имя или ник');return}localStorage.setItem('moodName',n);$('profileName').textContent=n;$('profileHandle').textContent='@'+n.toLowerCase().replace(/[^a-z0-9_]/g,'_');toast('Профиль сохранён на этом устройстве')}
+function openTheatre(){closeDrawers(false);$('theatreDrawer').classList.add('open');$('backdrop').classList.add('open')}
+function closeDrawers(clear=true){$('profileDrawer').classList.remove('open');$('theatreDrawer').classList.remove('open');if(clear)$('backdrop').classList.remove('open')}
+function navHome(el){document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));el.classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+function toast(t){const x=$('toast');x.textContent=t;x.classList.add('show');clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>x.classList.remove('show'),1900)}
+function buildTheatre(){theatre.forEach(([face,name],i)=>{let b=document.createElement('button');b.className='theatre-item';b.innerHTML=face+'<small>'+name+'</small>';b.onclick=()=>{setMood(i%7);closeDrawers();toast('Твой образ: '+name)};$('theatreGrid').append(b)})}
+buildMoodRow();buildTheatre();renderFeed();setMood(0,false);bindAllFaces();updateStats();
+$('backdrop').addEventListener('click',()=>closeDrawers());
+let touchStart=0;document.addEventListener('touchstart',e=>{if(e.touches[0].clientY<35)touchStart=e.touches[0].clientY},{passive:true});document.addEventListener('touchend',e=>{if(touchStart&&e.changedTouches[0].clientY-touchStart>100)openProfile();touchStart=0},{passive:true});
+</script>
+</body></html>
